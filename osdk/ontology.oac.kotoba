@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-2930
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.autopartsmanufacturing.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-2930")
+  (:iri-base "https://itonami.cloud/ns/auto-parts-manufacturing#")
+
+  (class :auto-parts-manufacturing/PartLot
+    (:extends [:kotoba/Resource])
+    (:implements [:auto-parts-manufacturing/DomainGovernedArtifact])
+    (:primary-key :auto-parts-manufacturing/entityId)
+    (:required [:auto-parts-manufacturing/entityId :auto-parts-manufacturing/lotCode :auto-parts-manufacturing/partNumber :auto-parts-manufacturing/quantity :auto-parts-manufacturing/intakeTimestamp :auto-parts-manufacturing/shipmentTimestamp :auto-parts-manufacturing/isDefective])
+    (:invariant "A PartLot may only transition from intake to shipment after all linked PpapEvidence records are verified, all ProcessCapabilityRecords are w")
+    (:meaning "governor"))
+
+  (class :auto-parts-manufacturing/PpapEvidence
+    (:extends [:kotoba/Resource])
+    (:implements [:auto-parts-manufacturing/DomainGovernedArtifact])
+    (:primary-key :auto-parts-manufacturing/entityId)
+    (:required [:auto-parts-manufacturing/entityId :auto-parts-manufacturing/evidenceType :auto-parts-manufacturing/jurisdiction :auto-parts-manufacturing/verificationStatus :auto-parts-manufacturing/verifiedAt :auto-parts-manufacturing/isVerified])
+    (:invariant "No PpapCertificate may be issued for a PartLot unless every linked PpapEvidence record has isVerified set to true and verificationStatus equ")
+    (:meaning "validator"))
+
+  (class :auto-parts-manufacturing/ProcessCapabilityRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:auto-parts-manufacturing/DomainGovernedArtifact])
+    (:primary-key :auto-parts-manufacturing/entityId)
+    (:required [:auto-parts-manufacturing/entityId :auto-parts-manufacturing/processStep :auto-parts-manufacturing/cpkValue :auto-parts-manufacturing/ppkValue :auto-parts-manufacturing/measuredAt :auto-parts-manufacturing/isWithinSpec])
+    (:invariant "A ProcessCapabilityRecord is considered within spec only when cpkValue >= 1.33 and ppkValue >= 1.0; any record below these thresholds must s")
+    (:meaning "invariant"))
+
+  (class :auto-parts-manufacturing/RobotInspection
+    (:extends [:kotoba/Resource])
+    (:implements [:auto-parts-manufacturing/DomainGovernedArtifact])
+    (:primary-key :auto-parts-manufacturing/entityId)
+    (:required [:auto-parts-manufacturing/entityId :auto-parts-manufacturing/inspectionType :auto-parts-manufacturing/robotId :auto-parts-manufacturing/toleranceDeviation :auto-parts-manufacturing/inspectedAt :auto-parts-manufacturing/isPassed])
+    (:invariant "A RobotInspection passes only when toleranceDeviation is within the OEM-specified tolerance band and isPassed is true; failed inspections bl")
+    (:meaning "validator"))
+
+  (class :auto-parts-manufacturing/PpapCertificate
+    (:extends [:kotoba/Resource])
+    (:implements [:auto-parts-manufacturing/DomainGovernedArtifact])
+    (:primary-key :auto-parts-manufacturing/entityId)
+    (:required [:auto-parts-manufacturing/entityId :auto-parts-manufacturing/certificateNumber :auto-parts-manufacturing/issuedAt :auto-parts-manufacturing/expiryDate :auto-parts-manufacturing/isValid :auto-parts-manufacturing/issuingAuthority])
+    (:invariant "A PpapCertificate is valid only when isValid is true and the current timestamp is before expiryDate; expired certificates must be re-issued")
+    (:meaning "invariant"))
+
+  (class :auto-parts-manufacturing/ManufacturingPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:auto-parts-manufacturing/DomainGovernedArtifact])
+    (:primary-key :auto-parts-manufacturing/entityId)
+    (:required [:auto-parts-manufacturing/entityId :auto-parts-manufacturing/phaseName :auto-parts-manufacturing/sequenceOrder :auto-parts-manufacturing/startedAt :auto-parts-manufacturing/completedAt :auto-parts-manufacturing/isComplete])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A named phase in the auto-parts manufacturing workflow (intake, screening, inspection, certification)."))
+
+  (relation :auto-parts-manufacturing/partLotHasEvidence
+    (:from :auto-parts-manufacturing/PartLot)
+    (:to :auto-parts-manufacturing/PpapEvidence)
+    (:foreign-key :auto-parts-manufacturing/entityId))
+
+  (relation :auto-parts-manufacturing/partLotHasCapability
+    (:from :auto-parts-manufacturing/PartLot)
+    (:to :auto-parts-manufacturing/ProcessCapabilityRecord)
+    (:foreign-key :auto-parts-manufacturing/entityId))
+
+  (relation :auto-parts-manufacturing/partLotHasInspection
+    (:from :auto-parts-manufacturing/PartLot)
+    (:to :auto-parts-manufacturing/RobotInspection)
+    (:foreign-key :auto-parts-manufacturing/entityId))
+
+  (relation :auto-parts-manufacturing/partLotHasCertificate
+    (:from :auto-parts-manufacturing/PartLot)
+    (:to :auto-parts-manufacturing/PpapCertificate)
+    (:foreign-key :auto-parts-manufacturing/entityId))
+
+  (relation :auto-parts-manufacturing/phaseContainsLot
+    (:from :auto-parts-manufacturing/ManufacturingPhase)
+    (:to :auto-parts-manufacturing/PartLot)
+    (:foreign-key :auto-parts-manufacturing/entityId))
+
+  (action :auto-parts-manufacturing/intake-part-lot
+    (:target :auto-parts-manufacturing/PartLot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new part lot into the manufacturing pipeline, recording lot code, part number, quantity, and intake timestamp."))
+
+  (action :auto-parts-manufacturing/verify-ppap-evidence
+    (:target :auto-parts-manufacturing/PpapEvidence)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a PPAP evidence record as verified or rejected against the jurisdiction-specific checklist."))
+
+  (action :auto-parts-manufacturing/screen-process-capability
+    (:target :auto-parts-manufacturing/ProcessCapabilityRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record Cpk/Ppk measurements for a process step and flag whether the lot passes defect screening."))
+
+  (action :auto-parts-manufacturing/run-robot-inspection
+    (:target :auto-parts-manufacturing/RobotInspection)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Log a robot-based dimensional, torque, or weld inspection result for a part lot."))
+
+  (action :auto-parts-manufacturing/issue-ppap-certificate
+    (:target :auto-parts-manufacturing/PpapCertificate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Finalize and issue a PPAP certificate for a part lot once all evidence, capability, and inspection gates are satisfied."))
+
+  (action :auto-parts-manufacturing/complete-manufacturing-phase
+    (:target :auto-parts-manufacturing/ManufacturingPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a manufacturing phase as complete, recording the completion timestamp."))
+
+)
