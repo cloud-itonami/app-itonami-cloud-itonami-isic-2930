@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PartLot } from './PartLot.js';
+import type { Isic2930ConceptNode } from './Isic2930ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ProcessCapabilityRecord {
+export namespace Isic2930CrosswalkEdge {
   export type PropertyKeys =
-    | 'cpkValue'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isWithinSpec'
-    | 'measuredAt'
-    | 'ppkValue'
-    | 'processStep'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentLot: $SingleLinkAccessor<PartLot>;
+    readonly sourceConcept: $SingleLinkAccessor<Isic2930ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CpkValue'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cpkValue: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,15 +58,15 @@ export namespace ProcessCapabilityRecord {
     /**
      *   property status: active
      *
-     *   display name: 'EgressPermitted'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EgressPermitted'
      */
-    readonly entityId: $PropType['string'];
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +82,33 @@ export namespace ProcessCapabilityRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsWithinSpec'
+     *   display name: 'MappingRelation'
      */
-    readonly isWithinSpec: $PropType['boolean'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MeasuredAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly measuredAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PpkValue'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly ppkValue: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProcessStep'
+     *   display name: 'TargetConceptCode'
      */
-    readonly processStep: $PropType['string'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +124,35 @@ export namespace ProcessCapabilityRecord {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ProcessCapabilityRecord, ProcessCapabilityRecord.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic2930CrosswalkEdge, Isic2930CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProcessCapabilityRecord.Props = keyof ProcessCapabilityRecord.Props,
-  > = $Osdk.Instance<ProcessCapabilityRecord, OPTIONS, K>;
+    K extends keyof Isic2930CrosswalkEdge.Props = keyof Isic2930CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isic2930CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProcessCapabilityRecord.Props = keyof ProcessCapabilityRecord.Props,
+    K extends keyof Isic2930CrosswalkEdge.Props = keyof Isic2930CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ProcessCapabilityRecord extends $ObjectTypeDefinition {
+export interface Isic2930CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ProcessCapabilityRecord';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic2930CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ProcessCapabilityRecord.ObjectSet;
-    props: ProcessCapabilityRecord.Props;
-    linksType: ProcessCapabilityRecord.Links;
-    strictProps: ProcessCapabilityRecord.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'ProcessCapabilityRecord';
-    description: 'Statistical process-capability measurement (Cpk, Ppk) for a manufacturing step on a part lot.';
-    displayName: 'Process Capability Record';
+    objectSet: Isic2930CrosswalkEdge.ObjectSet;
+    props: Isic2930CrosswalkEdge.Props;
+    linksType: Isic2930CrosswalkEdge.Links;
+    strictProps: Isic2930CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isic2930CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISIC-2930 concepts to external registries.';
+    displayName: 'ISIC-2930 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +160,30 @@ export interface ProcessCapabilityRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentLot: $ObjectMetadata.Link<PartLot, false>;
+      sourceConcept: $ObjectMetadata.Link<Isic2930ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CpkValue'
+       *   display name: 'CanonicalTargetId'
        */
-      cpkValue: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,15 +193,15 @@ export interface ProcessCapabilityRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EgressPermitted'
+       *   display name: 'CrosswalkEdgeId'
        */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EgressPermitted'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +217,33 @@ export interface ProcessCapabilityRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsWithinSpec'
+       *   display name: 'MappingRelation'
        */
-      isWithinSpec: $PropertyDef<'boolean', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MeasuredAt'
+       *   display name: 'OntologyVerificationState'
        */
-      measuredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PpkValue'
+       *   display name: 'RepositoryAnchorId'
        */
-      ppkValue: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProcessStep'
+       *   display name: 'TargetConceptCode'
        */
-      processStep: $PropertyDef<'string', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,21 +257,21 @@ export interface ProcessCapabilityRecord extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.ProcessCapabilityRecord';
+    rid: 'ri.Isic2930CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ProcessCapabilityRecord = {
+export const Isic2930CrosswalkEdge = {
   type: 'object',
-  apiName: 'ProcessCapabilityRecord',
+  apiName: 'Isic2930CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ProcessCapabilityRecord',
+    rid: 'ri.Isic2930CrosswalkEdge',
   },
-} satisfies ProcessCapabilityRecord & { internalDoNotUseMetadata: { rid: string } } as ProcessCapabilityRecord;
+} satisfies Isic2930CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isic2930CrosswalkEdge;
